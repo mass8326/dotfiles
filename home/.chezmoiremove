@@ -1,0 +1,6 @@
+# the flake now lives in <repo>/nix and is used in place
+.config/home-manager
+# NixOS hosts moved to their own repo
+nix/hosts
+nix/modules
+nix/overlays

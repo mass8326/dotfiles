@@ -35,9 +35,6 @@ hl.bind(
 )
 hl.bind("CTRL + PRINT", hl.dsp.exec_cmd("hyprpicker| wl-copy"))
 
--- Debug
-hl.bind("SUPER + ALT + B", hl.dsp.exec_cmd("pkill -fx/usr/bin/waybar; uwsm app -- waybar"))
-
 -- Manipulation
 hl.bind("SUPER + BACKSPACE", hl.dsp.window.close())
 hl.bind("SUPER + V", hl.dsp.window.float())

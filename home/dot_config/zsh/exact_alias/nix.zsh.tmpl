@@ -1,0 +1,11 @@
+alias nhca='nh clean all --ask'
+alias nhcu='nh clean user --ask'
+if [[ -e /etc/NIXOS ]]; then
+  # NH_FLAKE is the NixOS repo, which also switches home-manager
+  alias nfu='nix flake update --flake "$NH_FLAKE"'
+  alias nhos='nh os switch'
+else
+  # Standalone home-manager: the lock lives in the chezmoi source
+  alias nfu='nix flake update --flake "{{ .chezmoi.sourceDir }}/nix" && chezmoi apply ~/nix'
+  alias nhhs='chezmoi apply ~/nix && nh home switch'
+fi

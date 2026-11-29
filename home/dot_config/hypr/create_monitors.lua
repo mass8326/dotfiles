@@ -1,0 +1,2 @@
+-- Placeholder created by chezmoi; overwritten by nwg-displays.
+-- The fallback monitor rule lives in hyprland.lua.

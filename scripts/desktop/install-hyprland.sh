@@ -9,7 +9,6 @@ packages=(
   hyprpicker
   hyprshot
   noctalia
-  waybar
   wezterm
   wl-clipboard
   xdg-desktop-portal-hyprland

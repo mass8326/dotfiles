@@ -1,0 +1,123 @@
+{{- if .nixTools -}}
+-- treesitter parsers/queries and every LSP, formatter, linter and debugger
+-- are provided by home-manager (~/nix/neovim.nix), so
+-- disable mason.nvim and treesitter's runtime installer to avoid errors.
+
+---@type LazySpec
+return {
+  -- mason.nvim and its integrations; tools come from $PATH instead
+  { "mason-org/mason.nvim", enabled = false },
+  { "mason-org/mason-lspconfig.nvim", enabled = false },
+  { "jay-babu/mason-null-ls.nvim", enabled = false },
+  { "jay-babu/mason-nvim-dap.nvim", enabled = false },
+  { "WhoIsSethDaniel/mason-tool-installer.nvim", enabled = false },
+
+  -- prebuilt parser/ and queries/ from the nix store; the plugin itself stays
+  -- managed by lazy.nvim (a read-only `dir` breaks lazy's helptags step)
+  {
+    "nvim-treesitter/nvim-treesitter",
+    build = false, -- :TSUpdate can't write to the read-only install_dir
+    opts = { install_dir = vim.fn.stdpath("data") .. "/nix-treesitter" },
+  },
+  {
+    "AstroNvim/astrocore",
+    ---@param opts AstroCoreOpts
+    opts = function(_, opts)
+      opts.treesitter = opts.treesitter or {}
+      opts.treesitter.ensure_installed = {}
+      opts.treesitter.auto_install = false
+      opts.treesitter.auto_install_cli = false
+    end,
+  },
+
+  -- without mason-lspconfig, servers must be listed explicitly
+  {
+    "AstroNvim/astrolsp",
+    ---@param opts AstroLSPOpts
+    opts = function(_, opts)
+      opts.servers = require("astrocore").list_insert_unique(opts.servers, {
+        "astro",
+        "clangd",
+        "gopls",
+        "jsonls",
+        "lua_ls",
+        "oxlint",
+        "svelte",
+        "taplo",
+        "vtsls",
+        "yamlls",
+      })
+
+      -- typescript-svelte-plugin is only bundled with mason's svelte-language-server
+      local plugins = vim.tbl_get(opts, "config", "vtsls", "settings", "vtsls", "tsserver", "globalPlugins")
+      if plugins then
+        for i = #plugins, 1, -1 do
+          if plugins[i].name == "typescript-svelte-plugin" then table.remove(plugins, i) end
+        end
+      end
+    end,
+  },
+
+  -- without mason-nvim-dap, register adapters for the nix-provided debuggers
+  -- (delve is handled by nvim-dap-go, rust by rustaceanvim)
+  {
+    "mfussenegger/nvim-dap",
+    optional = true,
+    init = function()
+      require("astrocore").on_load("nvim-dap", function()
+        local dap = require("dap")
+
+        dap.adapters.codelldb = dap.adapters.codelldb
+          or {
+            type = "server",
+            port = "${port}",
+            executable = { command = "codelldb", args = { "--port", "${port}" } },
+          }
+        local lldb = {
+          {
+            name = "LLDB: Launch",
+            type = "codelldb",
+            request = "launch",
+            program = function() return vim.fn.input("Path to executable: ", vim.fn.getcwd() .. "/", "file") end,
+            cwd = "${workspaceFolder}",
+            stopOnEntry = false,
+          },
+        }
+        for _, ft in ipairs({ "c", "cpp" }) do
+          dap.configurations[ft] = dap.configurations[ft] or lldb
+        end
+
+        dap.adapters["pwa-node"] = dap.adapters["pwa-node"]
+          or {
+            type = "server",
+            host = "localhost",
+            port = "${port}",
+            executable = { command = "js-debug", args = { "${port}", "localhost" } },
+          }
+        local node = {
+          {
+            name = "Node: Launch file",
+            type = "pwa-node",
+            request = "launch",
+            program = "${file}",
+            cwd = "${workspaceFolder}",
+          },
+          {
+            name = "Node: Attach",
+            type = "pwa-node",
+            request = "attach",
+            processId = function() return require("dap.utils").pick_process() end,
+            cwd = "${workspaceFolder}",
+          },
+        }
+        for _, ft in ipairs({ "javascript", "typescript", "javascriptreact", "typescriptreact", "svelte" }) do
+          dap.configurations[ft] = dap.configurations[ft] or node
+        end
+      end)
+    end,
+  },
+}
+{{- else -}}
+---@type LazySpec
+return {}
+{{- end }}

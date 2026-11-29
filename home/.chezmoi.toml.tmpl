@@ -9,9 +9,16 @@ edit.command = "vi"
 cd.command = "zsh"
 {{- end }}
 
+{{- $desktop := promptBoolOnce . "wants.desktop" "Do you want a desktop gui" }}
+{{- $dev := promptBoolOnce . "wants.dev" "Do you want a dev environment" }}
+
+[data]
+# home-manager provides treesitter parsers and mason tools (~/nix/neovim.nix)
+nixTools = {{ and $dev (eq .chezmoi.os "linux") | toToml }}
+
 [data.wants]
-desktop = {{ promptBoolOnce . "data.wants.desktop" "Do you want a desktop gui" | toToml }}
-dev = {{ promptBoolOnce . "data.wants.dev" "Do you want a dev environment" | toToml }}
+desktop = {{ $desktop | toToml }}
+dev = {{ $dev | toToml }}
 
 {{- if lookPath "nvim" }}
 [merge]

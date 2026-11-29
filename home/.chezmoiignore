@@ -9,4 +9,11 @@ AppData
 !.config/wezterm
 .local
 .ssh
+nix
+{{ end }}
+
+{{- /* Skip encrypted files when the age identity is missing (fresh install) */}}
+{{ if not (stat (joinPath .chezmoi.homeDir ".config/chezmoi/age.key")) }}
+.config/fzh-presets
+.ssh/known_hosts
 {{ end }}
