@@ -13,7 +13,7 @@ cd.command = "zsh"
 {{- $dev := promptBoolOnce . "wants.dev" "Do you want a dev environment" }}
 
 [data]
-# home-manager provides treesitter parsers and mason tools (~/nix/neovim.nix)
+# home-manager provides treesitter parsers and mason tools (~/.config/home-manager/neovim.nix)
 nixTools = {{ and $dev (eq .chezmoi.os "linux") | toToml }}
 
 [data.wants]

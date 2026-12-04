@@ -2,7 +2,7 @@
   description = "Home Manager configuration";
 
   # Standalone home-manager for non-NixOS machines (Arch, ...). chezmoi deploys
-  # this directory to ~/nix (rendering flags.nix.tmpl). Update the lock in the
+  # this directory to ~/.config/home-manager (rendering flags.nix.tmpl). Update the lock in the
   # source with `nfu`. NixOS hosts live in a separate repo with its own lock.
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
@@ -36,7 +36,7 @@
       homeModules.default = ./home.nix;
       overlays.default = claude-code.overlays.default;
 
-      # nh home switch (or: home-manager switch --flake ~/nix)
+      # nh home switch (or: home-manager switch)
       homeConfigurations.mass = home-manager.lib.homeManagerConfiguration {
         inherit pkgs;
         modules = [

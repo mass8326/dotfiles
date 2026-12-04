@@ -9,7 +9,6 @@ AppData
 !.config/wezterm
 .local
 .ssh
-nix
 {{ end }}
 
 {{- /* Skip encrypted files when the age identity is missing (fresh install) */}}

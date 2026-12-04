@@ -6,6 +6,6 @@ if [[ -e /etc/NIXOS ]]; then
   alias nhos='nh os switch'
 else
   # Standalone home-manager: the lock lives in the chezmoi source
-  alias nfu='nix flake update --flake "{{ .chezmoi.sourceDir }}/nix" && chezmoi apply ~/nix'
-  alias nhhs='chezmoi apply ~/nix && nh home switch'
+  alias nfu='nix flake update --flake "{{ .chezmoi.sourceDir }}/dot_config/home-manager" && chezmoi apply ~/.config/home-manager'
+  alias nhhs='chezmoi apply ~/.config/home-manager && nh home switch'
 fi

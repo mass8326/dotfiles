@@ -48,7 +48,7 @@ in
         nh = {
           enable = true;
           # NH_FLAKE for standalone use; the NixOS repo overrides it with its own path
-          flake = lib.mkDefault "${config.home.homeDirectory}/nix";
+          flake = lib.mkDefault "${config.xdg.configHome}/home-manager";
           clean.enable = true;
           clean.extraArgs = "--keep-since 4d --keep 3";
         };
