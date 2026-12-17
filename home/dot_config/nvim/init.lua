@@ -2,6 +2,12 @@
 -- This file doesn't necessarily need to be touched, BE CAUTIOUS editing this file and proceed at your own risk.
 local lazypath = vim.env.LAZY or vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 
+-- When git opens nvim as its editor for a commit, it sets GIT_INDEX_FILE and potentially GIT_DIR.
+-- Every git that lazy.nvim runs would inherit them, so cloning a plugin wrote its index over that repository's.
+-- Unset them before lazy.nvim runs git
+vim.env.GIT_INDEX_FILE = nil
+vim.env.GIT_DIR = nil
+
 if not (vim.env.LAZY or (vim.uv or vim.loop).fs_stat(lazypath)) then
   -- stylua: ignore
   local result = vim.fn.system({ "git", "clone", "--filter=blob:none", "https://github.com/folke/lazy.nvim.git", "--branch=stable", lazypath })
