@@ -3,9 +3,14 @@
   email = me@reyma.dev
 	signingkey = ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEzwEDk0G5hUTyEqNxDBe5/ZHoE1kobx6dlU7+eSE88R
 [credential]
+  {{- if .wants.desktop }}
   credentialStore = secretservice
   helper = manager
   helper = oauth
+  {{- else }}
+  helper = oauth
+  helper = store
+  {{- end }}
 [gpg]
 	format = ssh
 [gpg "ssh"]
