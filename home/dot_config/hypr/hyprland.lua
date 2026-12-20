@@ -4,6 +4,7 @@ require("conf.binds")
 require("conf.environment")
 require("conf.variables")
 require("conf.workspaces")
+require("conf.windowrules")
 
 -- Default monitor in case nwg-displays has not been used yet
 hl.monitor({
