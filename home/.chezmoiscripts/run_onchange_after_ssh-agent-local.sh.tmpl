@@ -1,0 +1,8 @@
+{{- if and (lookPath "systemctl") (lookPath "ssh-agent") -}}
+#!/bin/sh
+# ssh-agent-local.service hash: {{ include "dot_config/systemd/user/ssh-agent-local.service.tmpl" | sha256sum }}
+set -e
+systemctl --user daemon-reload
+systemctl --user enable ssh-agent-local.service
+systemctl --user restart ssh-agent-local.service
+{{ end -}}

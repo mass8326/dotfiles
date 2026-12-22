@@ -1,0 +1,15 @@
+{{- if and (lookPath "systemctl") (lookPath "ssh-agent") -}}
+# Local ssh-agent for hosts that opt out of Bitwarden's agent with
+# `IdentityAgent ~/.ssh/agent/local.sock` in ~/.ssh/config.d
+[Unit]
+Description=Local SSH agent
+
+[Service]
+Type=simple
+ExecStartPre=-{{ lookPath "rm" }} -f %h/.ssh/agent/local.sock
+ExecStart={{ lookPath "ssh-agent" }} -D -a %h/.ssh/agent/local.sock
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
+{{ end -}}

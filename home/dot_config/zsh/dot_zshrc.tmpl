@@ -32,12 +32,15 @@ plugins=(
   pulumi
 )
 
-# Conditionally add ssh-agent if not already set up
+# Fall back to an agent if the session doesn't provide one (e.g. ssh logins,
+# which don't get environment.d). ssh-agent-local.service runs on systemd hosts.
 if [[ -z $SSH_AUTH_SOCK ]]; then
   if (( $+commands[socat] )) && (( $+commands[npiperelay.exe] )); then
     export SSH_AUTH_SOCK="$HOME/.ssh/agent/npiperelay.sock"
     rm -f $SSH_AUTH_SOCK
     ( setsid socat UNIX-LISTEN:$SSH_AUTH_SOCK,fork EXEC:"npiperelay.exe -ei -s //./pipe/openssh-ssh-agent",nofork & ) >/dev/null 2>&1
+  elif [[ -S "$HOME/.ssh/agent/local.sock" ]]; then
+    export SSH_AUTH_SOCK="$HOME/.ssh/agent/local.sock"
   else
     zstyle :omz:plugins:ssh-agent lazy yes
     plugins+=('ssh-agent')

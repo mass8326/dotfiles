@@ -1,1 +1,10 @@
+# To override a host to use the local ssh-agent:
+#
+# ```
+# Host example.com
+#   IdentityAgent ~/.ssh/agent/local.sock
+#   IdentityFile ~/.ssh/id_ed25519_example
+#   AddKeysToAgent yes
+# ```
+
 Include config.d/*
