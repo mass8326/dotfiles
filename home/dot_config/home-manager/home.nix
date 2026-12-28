@@ -64,6 +64,8 @@ in
         claude-code
         deadnix
         fio
+        # `nom`: build progress for nix-direnv rebuilds in repos whose .envrc pipes through it
+        nix-output-monitor
         nixd
         nixfmt
         statix
