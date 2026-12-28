@@ -1,0 +1,25 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /*
+  Claude Code rewrites this file itself (theme, plugins), so only the keys below are managed and the
+  rest is kept as it is.
+
+  CLAUDE_CODE_SHELL: run the Bash tool under bash instead of $SHELL (zsh). Models write bash, and zsh
+  differs where it hurts (unquoted variables aren't word-split, a glob matching nothing is an
+  error). The tool exports Claude Code's own PATH into a per-session snapshot, so the environment is
+  the same in either shell. Linux only: macOS's /bin/bash is 3.2. Prefer NixOS's stable path to a
+  /nix/store one, which garbage collection removes.
+*/ -}}
+{{- $settings := dict -}}
+{{- if .chezmoi.stdin -}}
+{{-   $settings = fromJson .chezmoi.stdin -}}
+{{- end -}}
+{{- if eq .chezmoi.os "linux" -}}
+{{-   $bash := "/run/current-system/sw/bin/bash" -}}
+{{-   if not (stat $bash) -}}
+{{-     $bash = lookPath "bash" -}}
+{{-   end -}}
+{{-   if $bash -}}
+{{-     $settings = setValueAtPath "env.CLAUDE_CODE_SHELL" $bash $settings -}}
+{{-   end -}}
+{{- end -}}
+{{ toPrettyJson $settings | trim }}
